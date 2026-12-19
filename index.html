@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宋代士大夫常服数字化展陈</title>
+<style>
+:root{--ink:#1f2529;--muted:#697178;--line:#e8ebed;--paper:#fff;--soft:#f7f8f8;--accent:#6b7a70}
+*{box-sizing:border-box}body{margin:0;background:#f5f6f5;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+header{padding:30px 5vw 22px;background:#fff;border-bottom:1px solid var(--line)}h1{font-size:26px;font-weight:500;letter-spacing:.08em;margin:0 0 8px}header p{margin:0;color:var(--muted);font-size:13px}
+nav{display:flex;gap:8px;overflow:auto;padding:14px 5vw;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button,.tabs button{border:1px solid var(--line);background:#fff;padding:9px 16px;border-radius:20px;cursor:pointer;white-space:nowrap;color:#4f585e}
+nav button.active,.tabs button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{max-width:1400px;margin:auto;padding:26px 5vw 60px}.view{display:none}.view.active{display:block}
+.grid{display:grid;grid-template-columns:1.45fr .8fr;gap:20px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}.panel h2{font-size:17px;font-weight:500;margin:0 0 14px}.hint{font-size:12px;color:var(--muted);line-height:1.7}
+.viewer{height:620px;background:linear-gradient(#fafafa,#f2f3f2);border-radius:12px;overflow:hidden;position:relative}.viewer canvas{display:block;width:100%;height:100%}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8a9195;font-size:14px;padding:30px}.empty strong{display:block;color:#4e565b;margin-bottom:8px;font-weight:500}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.actions button{padding:8px 12px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer}.actions button:hover{border-color:#b7bec1}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tabs button{border-radius:8px}
+.info h3{font-size:15px;font-weight:500;margin:18px 0 7px}.info p{font-size:13px;line-height:1.8;color:#5e666b;margin:0}.tag{display:inline-block;background:var(--soft);padding:5px 8px;border-radius:6px;font-size:12px;margin:3px 4px 3px 0}
+.uploads{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.upload-card{border:1px dashed #cfd4d6;border-radius:12px;padding:14px;background:#fff}.upload-card label{display:block;font-size:13px;margin-bottom:8px}.upload-card input{width:100%;font-size:12px}.status{font-size:12px;color:var(--muted);margin-top:7px;min-height:18px}
+.layer-list{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.layer{border:1px solid var(--line);padding:12px;border-radius:10px;background:#fff;cursor:pointer}.layer strong{display:block;font-size:14px;font-weight:500}.layer small{color:var(--muted);font-size:11px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.viewer{height:500px}.uploads{grid-template-columns:1fr}.layer-list{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>宋代士大夫常服 · 数字化展陈</h1>
+<p>基于古画考证与三维数字复原｜从二维图像到三维穿着状态</p>
+</header>
+<nav id="mainNav">
+<button class="active" data-view="scene">进入宋代</button>
+<button data-view="layers">服饰拆解</button>
+<button data-view="structure">结构解析</button>
+<button data-view="motion">动态穿着</button>
+<button data-view="upload">上传展项</button>
+</nav>
+<main>
+<section id="scene" class="view active">
+<div class="grid">
+<div class="panel"><h2>三维人物展台</h2><div class="viewer" id="viewer"><div class="empty" id="empty"><div><strong>尚未上传三维模型</strong>请进入“上传展项”，上传 .glb 或 .gltf 模型</div></div></div>
+<div class="actions"><button id="reset">复位视角</button><button id="toggleRotate">自动旋转</button><button id="wire">线框辅助</button></div></div>
+<div class="panel info"><h2 id="clothTitle">宋代男子常服</h2><div class="tabs" id="clothTabs"></div><h3>服饰类别</h3><p id="clothType">请选择五大类服饰之一</p><h3>形制与穿着</h3><p id="clothDesc">上传模型后，可结合三维旋转观察衣身结构、袖型、领部及衣缘关系。</p><h3>研究信息</h3><div id="tags"><span class="tag">宋代</span><span class="tag">士大夫</span><span class="tag">数字复原</span></div></div>
+</div></section>
+
+<section id="layers" class="view"><div class="panel"><h2>一层一层 · 服饰拆解</h2><p class="hint">可将内层、中层、外层及配饰分别上传为独立 GLB/GLTF 模型，并通过按钮控制显示。若只有完整模型，可直接在“上传展项”中上传完整模型。</p><div class="layer-list" id="layerButtons"></div><div class="viewer" style="margin-top:16px" id="layerViewer"><div class="empty"><div><strong>等待分层模型</strong>请上传对应服饰层模型</div></div></div></div></section>
+
+<section id="structure" class="view"><div class="grid"><div class="panel"><h2>从样板到成衣 · 结构解析</h2><div class="viewer" style="height:520px"><div class="empty"><div><strong>二维版型 / 结构图</strong>在“上传展项”中上传版型图片即可展示</div></div><img id="patternImg" style="display:none;width:100%;height:100%;object-fit:contain"></div></div><div class="panel info"><h2>数字复原流程</h2><p>古画图像考证 → 文献与出土实物互证 → 2D版型推演 → 衣片组合 → 虚拟缝合 → 面料与色彩设定 → 3D模拟穿着。</p><h3>展示重点</h3><p>通过结构图与三维成衣对应，观察衣身比例、袖型、领部、衣缘及层次关系，使服饰形制从二维研究资料转化为可观察的空间结构。</p></div></div></section>
+
+<section id="motion" class="view"><div class="panel"><h2>动起来 · 动态穿着</h2><p class="hint">如果上传的 GLB 内含动画，系统会自动读取动画片段，可在下方选择播放。适合展示行走、坐姿、抚琴等动态状态下的褶皱、垂坠与层次变化。</p><div class="actions" id="animButtons"><span class="hint">尚未检测到动画</span></div><div class="viewer" style="margin-top:14px" id="motionViewer"><div class="empty"><div><strong>等待动画模型</strong>请上传包含 Animation Clip 的 GLB/GLTF</div></div></div></div></section>
+
+<section id="upload" class="view"><div class="panel"><h2>上传展项 · 自行替换研究内容</h2><p class="hint">文件会在当前浏览器中即时预览。推荐使用自包含的 .glb；.gltf 若引用外部贴图/文件，需要保持原目录结构。浏览器上传不会自动写入 GitHub 仓库。</p>
+<div class="uploads">
+<div class="upload-card"><label>完整三维模型（推荐 .glb）</label><input id="modelFile" type="file" accept=".glb,.gltf"><div class="status" id="modelStatus"></div></div>
+<div class="upload-card"><label>版型 / 结构图（PNG/JPG）</label><input id="patternFile" type="file" accept="image/*"><div class="status" id="patternStatus"></div></div>
+<div class="upload-card"><label>展陈背景图（PNG/JPG）</label><input id="bgFile" type="file" accept="image/*"><div class="status" id="bgStatus"></div></div>
+<div class="upload-card"><label>研究说明文本（TXT）</label><input id="textFile" type="file" accept=".txt"><div class="status" id="textStatus"></div></div>
+</div>
+<h2 style="margin-top:26px">五大类服饰模型</h2><div class="uploads">
+<div class="upload-card"><label>直裰</label><input class="layerFile" data-layer="直裰" type="file" accept=".glb,.gltf"><div class="status">独立模型可在“服饰拆解”中控制</div></div>
+<div class="upload-card"><label>圆领袍</label><input class="layerFile" data-layer="圆领袍" type="file" accept=".glb,.gltf"><div class="status">独立模型可在“服饰拆解”中控制</div></div>
+<div class="upload-card"><label>褙子</label><input class="layerFile" data-layer="褙子" type="file" accept=".glb,.gltf"><div class="status">独立模型可在“服饰拆解”中控制</div></div>
+<div class="upload-card"><label>襕衫</label><input class="layerFile" data-layer="襕衫" type="file" accept=".glb,.gltf"><div class="status">独立模型可在“服饰拆解”中控制</div></div>
+<div class="upload-card"><label>鹤氅</label><input class="layerFile" data-layer="鹤氅" type="file" accept=".glb,.gltf"><div class="status">独立模型可在“服饰拆解”中控制</div></div>
+</div>
+</div></section>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
+const clothing={
+"直裰":{desc:"宋代男子常见服饰形制之一，重点观察衣身纵向结构、两侧开衩及整体垂坠状态。",tags:["直裰","士大夫","常服"]},
+"圆领袍":{desc:"圆领袍以圆领、长衣身及相对完整的衣身结构为主要观察对象，可结合古画与实物证据进行形制比对。",tags:["圆领袍","圆领","宋代"]},
+"褙子":{desc:"褙子可从前襟、衣身长度、袖型及开衩关系进行三维观察，重点呈现层叠穿着状态。",tags:["褙子","层叠","士人"]},
+"襕衫":{desc:"襕衫可结合衣身、下摆及襕部结构进行观察，适用于宋代士人服饰传播展示。",tags:["襕衫","士人","形制"]},
+"鹤氅":{desc:"鹤氅以宽松外披形态为重点，数字模型可呈现披覆、垂坠及动态状态下的空间关系。",tags:["鹤氅","外披","动态"]}};
+let scene,camera,renderer,controls,currentModel=null,mixer=null,clock=new THREE.Clock(),autoRotate=false,wire=false,animations=[];
+const loader=new GLTFLoader();
+
+function makeViewer(id){
+ const el=document.getElementById(id); const c=document.createElement('canvas'); el.appendChild(c);
+ scene=new THREE.Scene(); scene.background=new THREE.Color(0xf5f6f5);
+ camera=new THREE.PerspectiveCamera(45,el.clientWidth/el.clientHeight,.01,1000);camera.position.set(2,1.6,3.2);
+ renderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(el.clientWidth,el.clientHeight,false);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ scene.add(new THREE.HemisphereLight(0xffffff,0x8c9390,2.1)); const l=new THREE.DirectionalLight(0xffffff,2.2);l.position.set(3,5,4);scene.add(l);
+ controls=new OrbitControls(camera,c);controls.enableDamping=true;controls.target.set(0,1,0);
+ addEventListener('resize',()=>{camera.aspect=el.clientWidth/el.clientHeight;camera.updateProjectionMatrix();renderer.setSize(el.clientWidth,el.clientHeight,false)});
+ function loop(){requestAnimationFrame(loop);const dt=clock.getDelta();if(mixer)mixer.update(dt);if(autoRotate&&currentModel)currentModel.rotation.y+=dt*.25;controls.update();renderer.render(scene,camera)}loop();
+}
+makeViewer('viewer');
+
+function clearModel(){if(currentModel){scene.remove(currentModel);currentModel.traverse(o=>{if(o.geometry)o.geometry.dispose()})}currentModel=null;mixer=null;animations=[];document.getElementById('empty').style.display='grid';document.getElementById('animButtons').innerHTML='<span class="hint">尚未检测到动画</span>'}
+async function loadModel(file){
+ clearModel();const url=URL.createObjectURL(file);
+ const gltf=await loader.loadAsync(url);currentModel=gltf.scene;scene.add(currentModel);document.getElementById('empty').style.display='none';
+ const box=new THREE.Box3().setFromObject(currentModel),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());currentModel.position.sub(center);currentModel.position.y+=size.y/2;
+ mixer=gltf.animations.length?new THREE.AnimationMixer(currentModel):null;animations=gltf.animations;
+ const btns=document.getElementById('animButtons');btns.innerHTML='';
+ animations.forEach((clip,i)=>{const b=document.createElement('button');b.textContent=clip.name||('动作 '+(i+1));b.onclick=()=>{mixer.stopAllAction();mixer.clipAction(clip).reset().play()};btns.appendChild(b)});
+ document.getElementById('modelStatus').textContent='已加载：'+file.name+(animations.length?'｜检测到 '+animations.length+' 个动画':'');
+}
+document.getElementById('modelFile').onchange=e=>e.target.files[0]&&loadModel(e.target.files[0]).catch(err=>document.getElementById('modelStatus').textContent='模型加载失败：'+err.message);
+document.getElementById('reset').onclick=()=>{camera.position.set(2,1.6,3.2);controls.target.set(0,1,0);controls.update()};
+document.getElementById('toggleRotate').onclick=e=>{autoRotate=!autoRotate;e.target.textContent=autoRotate?'停止自动旋转':'自动旋转'};
+document.getElementById('wire').onclick=e=>{wire=!wire;if(currentModel)currentModel.traverse(o=>{if(o.isMesh)o.material.wireframe=wire});e.target.textContent=wire?'关闭线框':'线框辅助'};
+
+const tabs=document.getElementById('clothTabs');Object.keys(clothing).forEach(name=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');const d=clothing[name];document.getElementById('clothTitle').textContent=name;document.getElementById('clothType').textContent=name;document.getElementById('clothDesc').textContent=d.desc;document.getElementById('tags').innerHTML=d.tags.map(x=>'<span class="tag">'+x+'</span>').join('')};tabs.appendChild(b)});
+tabs.firstChild.click();
+
+document.querySelectorAll('#mainNav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#mainNav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(b.dataset.view).classList.add('active')});
+
+document.getElementById('patternFile').onchange=e=>{const f=e.target.files[0];if(!f)return;document.getElementById('patternStatus').textContent='已选择：'+f.name;const img=document.getElementById('patternImg');img.src=URL.createObjectURL(f);img.style.display='block'};
+document.getElementById('bgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;document.getElementById('bgStatus').textContent='已选择：'+f.name;document.body.style.backgroundImage='url('+URL.createObjectURL(f)+')';document.body.style.backgroundSize='cover';document.body.style.backgroundAttachment='fixed'};
+document.getElementById('textFile').onchange=e=>{const f=e.target.files[0];if(!f)return;document.getElementById('textStatus').textContent='已选择：'+f.name};
+
+const layerBtns=document.getElementById('layerButtons');Object.keys(clothing).forEach(name=>{const b=document.createElement('div');b.className='layer';b.innerHTML='<strong>'+name+'</strong><small>等待上传</small>';b.onclick=()=>{document.querySelectorAll('.layer').forEach(x=>x.style.borderColor='');b.style.borderColor='#6b7a70'};layerBtns.appendChild(b)});
+document.querySelectorAll('.layerFile').forEach(input=>input.onchange=e=>{const f=e.target.files[0];if(!f)return;const card=input.closest('.upload-card');card.querySelector('.status').textContent='已选择：'+f.name;const name=input.dataset.layer;[...layerBtns.children].find(x=>x.firstChild.textContent===name).querySelector('small').textContent='已上传：'+f.name});
+</script>
+</body>
+</html>
